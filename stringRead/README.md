@@ -8,6 +8,7 @@ LED blinks for five seconds.
 - Accepted input: `red`, `green`, `blue` — case- and whitespace-insensitive
   ("Red", " BLUE " both work)
 - Any other input prints `Sorry, I don't know the colour "..."`
+- If no input arrives within 5 seconds, prints a diagnostic and re-prompts instead of hanging
 
 This is the sketch that taught me `Serial.readString()` keeps the trailing
 newline — matching the raw input against `"red"` never worked until the
