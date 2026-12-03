@@ -7,10 +7,10 @@ own folder (`<sketch>/<sketch>.ino`) and opens directly in the Arduino IDE.
 
 | Sketch | What it does | Pins | Serial (9600) |
 | --- | --- | --- | --- |
-| [01-digitalInputs](01-digitalInputs/) | Two momentary buttons drive one LED: button A turns it on, button B turns it off. | LED 5, button A 8 (pull-up), button B 9 (pull-up) | — |
+| [01-digitalInputs](01-digitalInputs/) | Two momentary buttons drive one LED (latching, debounced ~30 ms): button A turns it on, button B turns it off. | LED 5, button A 8 (pull-up), button B 9 (pull-up) | — |
 | [analogRead](analogRead/) | Reads an analog pin and prints the corresponding 0–5 V voltage twice a second. | A3 | voltage, e.g. `2.31v read on pin 15` |
 | [dimmableLED](dimmableLED/) | A potentiometer sets an LED's PWM brightness live; a small dead zone stops flicker at zero. | pot A3, LED 9 (PWM) | brightness 0–255 |
-| [potentiometerRead](potentiometerRead/) | A potentiometer switches an LED on when the voltage goes above 4 V. | pot A3, LED 9 | voltage, with a note when the LED turns on |
+| [potentiometerRead](potentiometerRead/) | A potentiometer switches an LED with hysteresis: turns on above 4.1 V, off below 3.9 V. | pot A3, LED 9 | voltage, with a note when the LED turns on |
 | [serialMonitorInput](serialMonitorInput/) | Type a number (1–100) in the Serial Monitor and the LED blinks that many times. | LED 5 | prompt, then `Blinking N times...` |
 | [stringRead](stringRead/) | Type a colour (`red`, `green` or `blue`) and that RGB LED channel blinks for five seconds. | red 2, green 4, blue 6 | prompt, then `Blinking red...` etc. |
 
