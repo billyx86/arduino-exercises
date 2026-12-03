@@ -3,11 +3,21 @@ int redPin { 2 };
 int greenPin { 4 };
 int bluePin { 6 };
 int delayTime { 5000 };
+int inputTimeoutMs { 5000 };   // wait up to 5 s for input before re-prompting
 
-// Read a line from the Serial Monitor, strip the trailing \r and \n that
-// readString() keeps, and lower-case it so "Red", "RED" and " red " all work.
+// Wait (up to inputTimeoutMs) for a line from the Serial Monitor, strip the
+// trailing \r and \n that readString() keeps, and lower-case it so "Red",
+// "RED" and " red " all work. Returns "" on timeout so loop() can re-prompt.
 String readColourInput() {
-  while (!Serial.available());
+  unsigned long start = millis();
+  while (!Serial.available()) {
+    if (millis() - start > static_cast<unsigned long>(inputTimeoutMs)) {
+      Serial.println("No serial input detected, re-prompting...");
+      return "";
+    }
+    delay(10);
+  }
+
   String input = Serial.readStringUntil('\n');
 
   input.trim();            // drop surrounding whitespace
@@ -29,6 +39,9 @@ void setup() {
 void loop() {
   Serial.println("What colour LED would you like to blink? (red / green / blue)");
   myColour = readColourInput();
+  if (myColour.length() == 0) {
+    return;
+  }
 
   if (myColour == "red") {
     Serial.println("Blinking red...");
