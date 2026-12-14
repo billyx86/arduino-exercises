@@ -4,10 +4,12 @@ int greenPin { 4 };
 int bluePin { 6 };
 int delayTime { 5000 };
 int inputTimeoutMs { 5000 };   // wait up to 5 s for input before re-prompting
+int lineTimeoutMs { 2000 };    // wait up to 2 s for newline once input starts
 
-// Wait (up to inputTimeoutMs) for a line from the Serial Monitor, strip the
-// trailing \r and \n that readString() keeps, and lower-case it so "Red",
-// "RED" and " red " all work. Returns "" on timeout so loop() can re-prompt.
+// Wait (up to inputTimeoutMs) for a line from the Serial Monitor, read up to
+// '\n' within lineTimeoutMs, strip whitespace and trailing '\r', and lower-case
+// it so "Red", "RED" and " red " all work. Returns "" on timeout so loop() can
+// re-prompt.
 String readColourInput() {
   unsigned long start = millis();
   while (!Serial.available()) {
@@ -18,10 +20,29 @@ String readColourInput() {
     delay(10);
   }
 
-  String input = Serial.readStringUntil('\n');
+  String input {};
+  bool gotNewline = false;
+  unsigned long lineStart = millis();
+  while (millis() - lineStart <= static_cast<unsigned long>(lineTimeoutMs)) {
+    if (Serial.available()) {
+      char c = static_cast<char>(Serial.read());
+      if (c == '\n') {
+        gotNewline = true;
+        break;
+      }
+      input += c;
+    } else {
+      delay(10);
+    }
+  }
+
+  if (!gotNewline) {
+    Serial.println("Line incomplete (timed out waiting for newline), re-prompting...");
+    return "";
+  }
 
   input.trim();            // drop surrounding whitespace
-  // readStringUntil('\n') keeps a trailing '\r' when the line is CRLF.
+  // CRLF lines leave a trailing '\r' before '\n'.
   if (input.endsWith("\r")) {
     input.remove(input.length() - 1);
   }

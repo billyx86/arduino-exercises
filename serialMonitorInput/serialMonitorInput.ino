@@ -2,21 +2,43 @@ int myNumber {};
 int redPin { 5 };
 int delayTime { 250 };
 int inputTimeoutMs { 5000 };   // wait up to 5 s for input before re-prompting
+int lineTimeoutMs { 2000 };    // wait up to 2 s for newline once input starts
 int minBlinks { 1 };
 int maxBlinks { 100 };
 
-// Wait (up to inputTimeoutMs) for a line, then read and parse it.
-// Returns false and reports why when the input was empty or non-numeric.
+// Wait (up to inputTimeoutMs) for a line, then read (bounded by lineTimeoutMs)
+// and parse it. Returns false and reports why when the input was empty,
+// incomplete, or non-numeric.
 bool readBlinkCount() {
   unsigned long start = millis();
   while (!Serial.available()) {
-    if (millis() - start > inputTimeoutMs) {
+    if (millis() - start > static_cast<unsigned long>(inputTimeoutMs)) {
       return false;
     }
     delay(10);
   }
 
-  String line = Serial.readStringUntil('\n');
+  String line {};
+  bool gotNewline = false;
+  unsigned long lineStart = millis();
+  while (millis() - lineStart <= static_cast<unsigned long>(lineTimeoutMs)) {
+    if (Serial.available()) {
+      char c = static_cast<char>(Serial.read());
+      if (c == '\n') {
+        gotNewline = true;
+        break;
+      }
+      line += c;
+    } else {
+      delay(10);
+    }
+  }
+
+  if (!gotNewline) {
+    Serial.println("Line incomplete (timed out waiting for newline), re-prompting...");
+    return false;
+  }
+
   line.trim();
   if (line.endsWith("\r")) {
     line.remove(line.length() - 1);
