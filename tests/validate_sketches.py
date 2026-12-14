@@ -29,7 +29,7 @@ IGNORED_DIRS = {"tests", ".github", ".git"}
 # cannot silently bypass drift detection.
 SERIAL_EXAMPLE_LITERALS = {
     "analogRead": {
-        "2.31v read on pin 15": ("v read on pin ", "readPIN"),
+        "2.31v read on pin 17": ("v read on pin ", "readPIN"),
     },
     "potentiometerRead": {
         "4.32, redPin set to HIGH: above 4.1v!": (
