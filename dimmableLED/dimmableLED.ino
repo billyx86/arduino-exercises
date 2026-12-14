@@ -18,4 +18,5 @@ void loop() {
   }
 
   analogWrite(redPin, brightness);
+  delay(delayTime);
 }
