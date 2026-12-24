@@ -33,12 +33,55 @@ arduino-cli compile --fqbn arduino:avr:uno <sketch>/<sketch>
 ## Testing
 
 ```sh
-python3 tests/validate_sketches.py   # structural checks (layout, setup/loop, docs)
+python3 tests/validate_sketches.py   # structural checks (layout, setup/loop, docs, serial-example drift)
 ```
 
+### Serial-example drift guard (`SERIAL_EXAMPLE_LITERALS`)
+
+`tests/validate_sketches.py` enforces a serial-example drift guard via the
+`SERIAL_EXAMPLE_LITERALS` contract:
+
+- **What it checks:** every backticked serial example in a sketch's `README.md`
+  and in the top-level `README.md` `Serial` column is checked against the
+  required literal substrings in `<sketch>/<sketch>.ino`.
+- **Fail-closed contract:** any backticked serial example not listed in
+  `SERIAL_EXAMPLE_LITERALS` fails validation (so new examples cannot silently
+  bypass drift detection), and any contract entry no longer present in the docs
+  also fails.
+- **Adding a new example:** add the sketch (if new) and map the backticked
+  example text to the tuple of required literal strings from
+  `<sketch>/<sketch>.ino` inside `SERIAL_EXAMPLE_LITERALS` in
+  `tests/validate_sketches.py`, then run:
+
+  ```sh
+  python3 tests/validate_sketches.py
+  ```
+
+### Host-compiled serial-read harness (`tests/serial-read-harness/`)
+
+A standalone C++17 host test harness exercises the bounded serial-read
+functions directly without hardware or `arduino-cli`:
+
+```sh
+make -C tests/serial-read-harness test
+```
+
+- **What it covers:** `#include`s `stringRead/stringRead.ino`
+  (`readColourInput()`) and `serialMonitorInput/serialMonitorInput.ino`
+  (`readBlinkCount()`) verbatim against a minimal Arduino API shim
+  (`tests/serial-read-harness/shim.hpp`) with a simulated `millis()`/`delay()`
+  clock and scripted `Serial` byte arrival. Tests cover input timeouts,
+  partial-line timeouts, CRLF and surrounding whitespace trimming, case
+  folding, non-numeric input, and blink-count range validation.
+- **Standalone:** this harness is **not** wired into
+  `tests/validate_sketches.py` and is **not** run by
+  [.github/workflows/ci.yml](.github/workflows/ci.yml); run it locally with
+  `g++` (C++17) and `make`.
+
 Continuous Integration ([.github/workflows/ci.yml](.github/workflows/ci.yml))
-runs the validator and compiles **every** sketch for the Uno on every push and
-pull request, so a commit that breaks compilation can't land silently.
+runs **only** `python3 tests/validate_sketches.py` and compiles **every**
+sketch for the Uno on every push and pull request (it does not build or run
+`tests/serial-read-harness/`).
 
 ## Layout
 
@@ -46,5 +89,7 @@ pull request, so a commit that breaks compilation can't land silently.
 <sketch-name>/
   <sketch-name>.ino   # the sketch — folder name must match
   README.md           # what it does, pins, expected serial output
-tests/validate_sketches.py
+tests/
+  validate_sketches.py
+  serial-read-harness/  # standalone host C++17 tests for bounded serial reads
 ```
