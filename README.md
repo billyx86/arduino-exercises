@@ -33,12 +33,34 @@ arduino-cli compile --fqbn arduino:avr:uno <sketch>/<sketch>
 ## Testing
 
 ```sh
-python3 tests/validate_sketches.py   # structural checks (layout, setup/loop, docs)
+python3 tests/validate_sketches.py   # structural checks (layout, setup/loop, docs, serial-example drift)
 ```
 
+### Serial-example drift guard (`SERIAL_EXAMPLE_LITERALS`)
+
+`tests/validate_sketches.py` enforces a serial-example drift guard via the
+`SERIAL_EXAMPLE_LITERALS` contract:
+
+- **What it checks:** every backticked serial example in a sketch's `README.md`
+  and in the top-level `README.md` `Serial` column is checked against the
+  required literal substrings in `<sketch>/<sketch>.ino`.
+- **Fail-closed contract:** any backticked serial example not listed in
+  `SERIAL_EXAMPLE_LITERALS` fails validation (so new examples cannot silently
+  bypass drift detection), and any contract entry no longer present in the docs
+  also fails.
+- **Adding a new example:** add the sketch (if new) and map the backticked
+  example text to the tuple of required literal strings from
+  `<sketch>/<sketch>.ino` inside `SERIAL_EXAMPLE_LITERALS` in
+  `tests/validate_sketches.py`, then run:
+
+  ```sh
+  python3 tests/validate_sketches.py
+  ```
+
 Continuous Integration ([.github/workflows/ci.yml](.github/workflows/ci.yml))
-runs the validator and compiles **every** sketch for the Uno on every push and
-pull request, so a commit that breaks compilation can't land silently.
+runs `python3 tests/validate_sketches.py` and compiles **every** sketch for the
+Uno on every push and pull request, so a commit that breaks compilation or
+drifts from documented serial output can't land silently.
 
 ## Layout
 
