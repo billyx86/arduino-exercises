@@ -22,7 +22,12 @@ same pin-out will work. All serial output is at 9600 baud.
 **Arduino IDE** — File → Open, pick the sketch folder. Select
 *Boards → Arduino Uno*, then *Sketch → Verify/Compile*.
 
-**arduino-cli** (headless):
+**arduino-cli** (headless, pinned to `1.5.1`):
+
+CI pins `arduino-cli` `1.5.1` in
+[.github/workflows/ci.yml](.github/workflows/ci.yml) for reproducible builds
+and to avoid breakage from upstream CLI flag or default changes. Use `1.5.1`
+locally to match CI (other recent 1.x releases should also work):
 
 ```sh
 arduino-cli core update-index
@@ -31,6 +36,18 @@ arduino-cli compile --fqbn arduino:avr:uno <sketch>/<sketch>
 ```
 
 ## Testing
+
+Use the root [Makefile](Makefile) to run the test suites (or compile every
+sketch):
+
+```sh
+make test       # run everything: validate + host serial-read harness
+make validate   # structural checks only (python3 tests/validate_sketches.py)
+make harness    # host C++17 serial-read harness only (requires g++ and make)
+make compile    # compile every sketch for Uno (mirrors CI; requires arduino-cli on PATH)
+```
+
+Or run the structural validator directly:
 
 ```sh
 python3 tests/validate_sketches.py   # structural checks (layout, setup/loop, docs, serial-example drift)
@@ -73,15 +90,15 @@ make -C tests/serial-read-harness test
   clock and scripted `Serial` byte arrival. Tests cover input timeouts,
   partial-line timeouts, CRLF and surrounding whitespace trimming, case
   folding, non-numeric input, and blink-count range validation.
-- **Standalone:** this harness is **not** wired into
-  `tests/validate_sketches.py` and is **not** run by
-  [.github/workflows/ci.yml](.github/workflows/ci.yml); run it locally with
-  `g++` (C++17) and `make`.
+- **Host-only:** this harness is separate from `tests/validate_sketches.py`
+  (no hardware or `arduino-cli` required), runs in
+  [.github/workflows/ci.yml](.github/workflows/ci.yml), and can be run locally
+  with `g++` (C++17) and `make`.
 
 Continuous Integration ([.github/workflows/ci.yml](.github/workflows/ci.yml))
-runs **only** `python3 tests/validate_sketches.py` and compiles **every**
-sketch for the Uno on every push and pull request (it does not build or run
-`tests/serial-read-harness/`).
+runs `python3 tests/validate_sketches.py`, builds and runs
+`tests/serial-read-harness/` with `g++` (C++17), and compiles **every** sketch
+for the Uno with pinned `arduino-cli` `1.5.1` on every push and pull request.
 
 ## Layout
 
