@@ -22,7 +22,12 @@ same pin-out will work. All serial output is at 9600 baud.
 **Arduino IDE** — File → Open, pick the sketch folder. Select
 *Boards → Arduino Uno*, then *Sketch → Verify/Compile*.
 
-**arduino-cli** (headless):
+**arduino-cli** (headless, pinned to `1.5.1`):
+
+CI pins `arduino-cli` `1.5.1` in
+[.github/workflows/ci.yml](.github/workflows/ci.yml) for reproducible builds
+and to avoid breakage from upstream CLI flag or default changes. Use `1.5.1`
+locally to match CI (other recent 1.x releases should also work):
 
 ```sh
 arduino-cli core update-index
