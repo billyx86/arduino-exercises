@@ -32,6 +32,18 @@ arduino-cli compile --fqbn arduino:avr:uno <sketch>/<sketch>
 
 ## Testing
 
+Use the root [Makefile](Makefile) to run the test suites (or compile every
+sketch):
+
+```sh
+make test       # run everything: validate + host serial-read harness
+make validate   # structural checks only (python3 tests/validate_sketches.py)
+make harness    # host C++17 serial-read harness only (requires g++ and make)
+make compile    # compile every sketch for Uno (mirrors CI; requires arduino-cli on PATH)
+```
+
+Or run the structural validator directly:
+
 ```sh
 python3 tests/validate_sketches.py   # structural checks (layout, setup/loop, docs, serial-example drift)
 ```
