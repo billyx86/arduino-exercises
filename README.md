@@ -73,15 +73,15 @@ make -C tests/serial-read-harness test
   clock and scripted `Serial` byte arrival. Tests cover input timeouts,
   partial-line timeouts, CRLF and surrounding whitespace trimming, case
   folding, non-numeric input, and blink-count range validation.
-- **Standalone:** this harness is **not** wired into
-  `tests/validate_sketches.py` and is **not** run by
-  [.github/workflows/ci.yml](.github/workflows/ci.yml); run it locally with
-  `g++` (C++17) and `make`.
+- **Host-only:** this harness is separate from `tests/validate_sketches.py`
+  (no hardware or `arduino-cli` required), runs in
+  [.github/workflows/ci.yml](.github/workflows/ci.yml), and can be run locally
+  with `g++` (C++17) and `make`.
 
 Continuous Integration ([.github/workflows/ci.yml](.github/workflows/ci.yml))
-runs **only** `python3 tests/validate_sketches.py` and compiles **every**
-sketch for the Uno on every push and pull request (it does not build or run
-`tests/serial-read-harness/`).
+runs `python3 tests/validate_sketches.py`, builds and runs
+`tests/serial-read-harness/` with `g++` (C++17), and compiles **every** sketch
+for the Uno with pinned `arduino-cli` `1.5.1` on every push and pull request.
 
 ## Layout
 

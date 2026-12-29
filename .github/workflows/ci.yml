@@ -15,6 +15,16 @@ jobs:
       - name: Structural checks (layout, setup/loop, per-sketch docs)
         run: python3 tests/validate_sketches.py
 
+  harness:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and run serial-read harness (g++ C++17)
+        run: |
+          set -o pipefail
+          make -C tests/serial-read-harness test | tee /tmp/harness.log
+          grep -E '^Summary: PASS=15 FAIL=0$' /tmp/harness.log
+
   compile:
     runs-on: ubuntu-latest
     steps:
